@@ -31,7 +31,9 @@ RUN --mount=type=cache,target=/builder/cache/pip \
     export PIP_CACHE_DIR=/builder/cache/pip PIP_NO_CACHE_DIR= \
     && pip3-latest install --requirement requirements_all.txt \
     && pip3-latest install homeassistant \
-    && hass --script check_config --config /opt/home-assistant/template
+    && touch /.dockerenv \
+    && hass --script check_config --config /opt/home-assistant/template \
+    && rm /.dockerenv
 
 COPY files/entrypoint.sh files/healthcheck.sh files/run.sh /usr/local/bin/
 
