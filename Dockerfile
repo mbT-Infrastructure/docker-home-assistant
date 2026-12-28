@@ -10,12 +10,17 @@ RUN mkdir --parents packages/homeassistant \
 
 ADD https://github.com/syssi/homeassistant-goecharger-mqtt.git#:custom_components \
     custom_components
+ADD https://github.com/thnow/MAX-via-Cul.git#:custom_components \
+    custom_components
 ADD https://github.com/mbT-Solutions/home-assistant-jkbms-mqtt.git#:custom_components \
     custom_components
 
 COPY files/template template
 
 FROM madebytimo/python
+
+ARG TARGETPLATFORM
+ARG TARGET_PLATFORM="${TARGETPLATFORM}"
 
 RUN install-autonomous.sh install FFmpeg NetworkTools Scripts \
     && apt update -qq && apt install -y -qq autoconf bluez build-essential \
@@ -27,7 +32,7 @@ COPY --from=builder /root/builder/ /opt/home-assistant/
 
 WORKDIR /opt/home-assistant/packages
 
-RUN --mount=type=cache,target=/builder/cache/pip \
+RUN --mount=type=cache,id=builder-cache-${TARGET_PLATFORM},target=/builder/cache \
     export PIP_CACHE_DIR=/builder/cache/pip PIP_NO_CACHE_DIR= \
     && pip3-latest install --requirement requirements_all.txt \
     && pip3-latest install homeassistant \
